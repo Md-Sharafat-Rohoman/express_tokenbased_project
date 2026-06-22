@@ -68,7 +68,7 @@ const updateUser = async (req: Request, res: Response) => {
     try {
         const result = await userService.updateUserIntoDB(req.body, id as string)
         if (result.rows.length === 0) {
-            res.status(404).json({
+           return res.status(404).json({
                 success: false,
                 message: "User Not Found",
                 data: {}

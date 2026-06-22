@@ -3,6 +3,19 @@ import jwt from "jsonwebtoken";
 import config from "../../config";
 import { pool } from "../../db";
 
+const registerUserIntoDB = async (payLoad: any) => {
+    const { name, email, password, is_active, age } = payLoad;
+    // console.log({ name, email, password, is_active })
+    const hashPassword = await bcrypt.hash(password, 10);
+    // console.log(hashPassword)
+    const result = await pool.query(`
+        INSErT INTO users(name,email,password,is_active,age) VALUES($1,$2,$3,$4,$5) RETURNING *
+        `, [name, email, hashPassword, is_active, age])
+    delete result.rows[0].password;
+    console.log(result);
+    return result.rows[0]
+}
+
 const loginUserIntoDB = async (payLoad: { email: string, password: string }) => {
     const { email, password } = payLoad;
     // check if the user exists
@@ -37,5 +50,6 @@ const loginUserIntoDB = async (payLoad: { email: string, password: string }) => 
 }
 
 export const authService = {
+    registerUserIntoDB,
     loginUserIntoDB
 }
