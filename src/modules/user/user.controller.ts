@@ -1,25 +1,28 @@
 import type { Request, Response } from "express";
+import sendResponse from "../../utility/sendResponse";
 import { userService } from "./user.service";
 
 const createUser = async (req: Request, res: Response) => {
     try {
         const result = await userService.createUserIntoDB(req.body);
-        res.status(201).json({
+        sendResponse(res, {
+            statusCode: 201,
             success: true,
             message: "User created successfully",
             data: result.rows[0]
         })
     }
-    catch (error) {
-        console.log(error);
-        res.status(404).json({
+    catch (error: any) {
+        sendResponse(res, {
+            statusCode: 500,
             success: false,
-            message: "User Not Found",
+            message: error.message,
             error: error
         })
     }
 }
 const getAllUsers = async (req: Request, res: Response) => {
+    console.log(req.user);
     try {
         const result = await userService.getAllUsersIntoDB();
         res.status(200).json({
@@ -68,7 +71,7 @@ const updateUser = async (req: Request, res: Response) => {
     try {
         const result = await userService.updateUserIntoDB(req.body, id as string)
         if (result.rows.length === 0) {
-           return res.status(404).json({
+            return res.status(404).json({
                 success: false,
                 message: "User Not Found",
                 data: {}
